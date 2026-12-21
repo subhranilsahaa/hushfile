@@ -2,6 +2,10 @@ import {
 	PDFDocument,
 	PDFRef,
 	PDFDict,
+	PDFName,
+	PDFNumber,
+	PDFHexString,
+	PDFString,
 	PDFArray,
 	PDFStream,
 	PDFRawStream,
@@ -10,7 +14,12 @@ import {
 } from "pdf-lib";
 import { detachPdfStore } from "./documentCredentials";
 import { guardSignatures, guard, raw, stop, type Report } from "./engine";
-export async function pdf(b: Uint8Array, log: Report, remove = false) {
+export async function pdf(
+	b: Uint8Array,
+	log: Report,
+	remove = false,
+	removeMarks = true,
+) {
 	guardSignatures(raw(b));
 	const d = await PDFDocument.load(b, {
 		updateMetadata: false,
@@ -24,13 +33,21 @@ export async function pdf(b: Uint8Array, log: Report, remove = false) {
 	const info = c.lookup(c.trailerInfo.Info);
 	if (info instanceof PDFDict) {
 		for (const [k, v] of info.entries()) {
-			const value = c.lookup(v)?.toString() ?? "";
+			const field = c.lookup(v);
+			const value =
+				field instanceof PDFHexString || field instanceof PDFString
+					? field.decodeText()
+					: (field?.toString() ?? "");
 			guard(value);
-			if (/watermark/i.test(k + value))
-				stop("Potential watermark in PDF properties");
-			log("Info / " + k.decodeText(), value);
+			const marked = /watermark|stegan/i.test(k.decodeText() + value);
+			log(
+				(marked ? "Hidden watermark · " : "") + "Info / " + k.decodeText(),
+				value,
+				marked && !removeMarks,
+			);
+			if (!marked || removeMarks) info.delete(k);
 		}
-		delete c.trailerInfo.Info;
+		if (!info.keys().length) delete c.trailerInfo.Info;
 	}
 	const seen = new Set<PDFObject>();
 	function walk(o?: PDFObject): void {
@@ -72,8 +89,17 @@ export async function pdf(b: Uint8Array, log: Report, remove = false) {
 				if (!(m instanceof PDFRawStream)) stop("Unknown PDF metadata");
 				const s = raw(decodePDFRawStream(m).decode());
 				guard(s);
-				if (/watermark/i.test(s)) stop("Possible watermark in XMP");
-				log("PDF XMP · PDF/A conformance may change", s);
+				const marked = /watermark|stegan/i.test(s.replaceAll("\0", ""));
+				log(
+					(marked ? "Hidden watermark · " : "") +
+						"PDF XMP · PDF/A conformance may change",
+					s,
+					marked && !removeMarks,
+				);
+				if (marked && !removeMarks) {
+					walk(v);
+					continue;
+				}
 				o.delete(k);
 				continue;
 			}
@@ -82,7 +108,53 @@ export async function pdf(b: Uint8Array, log: Report, remove = false) {
 			walk(v);
 		}
 	}
+	// Inspect all references before dropping any annotation, including signatures.
 	walk(c.trailerInfo.Root);
+	const n = PDFName.of;
+	const detached: PDFDict[] = [];
+	for (const [pageIndex, page] of d.getPages().entries()) {
+		const annotations = page.node.Annots();
+		if (!annotations) continue;
+		for (let index = annotations.size() - 1; index >= 0; index--) {
+			const annot = annotations.lookup(index);
+			if (
+				!(annot instanceof PDFDict) ||
+				annot.lookup(n("Subtype")) !== n("Watermark")
+			)
+				continue;
+			const flags = annot.lookup(n("F"));
+			const hidden = flags instanceof PDFNumber && (flags.asNumber() & 2) !== 0;
+			const label = "PDF page " + (pageIndex + 1) + " / Watermark";
+			if (!hidden) {
+				log(label, "Visible or printable annotation", true);
+				continue;
+			}
+			log(
+				"Hidden watermark · " + label,
+				"Annotation with the PDF Hidden flag",
+				!removeMarks,
+			);
+			if (removeMarks) {
+				annotations.remove(index);
+				detached.push(annot);
+			}
+		}
+	}
+	seen.clear();
+	function retain(o?: PDFObject): void {
+		if (!o || seen.has(o)) return;
+		seen.add(o);
+		if (o instanceof PDFRef) retain(c.lookup(o));
+		else if (o instanceof PDFStream) retain(o.dict);
+		else if (o instanceof PDFArray) o.asArray().forEach(retain);
+		else if (o instanceof PDFDict) o.entries().forEach(([, v]) => retain(v));
+	}
+	retain(c.trailerInfo.Root);
+	retain(c.trailerInfo.Info);
+	if (detached.some((a) => seen.has(a)))
+		stop(
+			"Hidden watermark is referenced elsewhere. Keep it to preserve the document.",
+		);
 	for (const [ref] of c.enumerateIndirectObjects())
 		if (!seen.has(ref)) c.delete(ref);
 	return d.save({

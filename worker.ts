@@ -3,7 +3,9 @@ import { withoutStore } from "./credentials";
 import { handle, raw } from "./engine";
 import { createC2pa, Reader, Context } from "@contentauth/c2pa-web";
 import wasmSrc from "@contentauth/c2pa-web/resources/c2pa.wasm?url";
-self.onmessage = async ({ data: { file, clean, removeCredential } }) => {
+self.onmessage = async ({
+	data: { file, clean, removeCredential, removeMarks = true, patterns = false },
+}) => {
 	const b = new Uint8Array(await file.arrayBuffer()),
 		s = raw(b);
 	if (
@@ -46,6 +48,8 @@ self.onmessage = async ({ data: { file, clean, removeCredential } }) => {
 						: /<svg\b/i.test(s.slice(0, 1000))
 							? "image/svg+xml"
 							: "";
+	const supportsPatterns =
+		word || mime === "application/pdf" || mime === "image/png";
 	if (mime) {
 		try {
 			const sdk = await createC2pa({
@@ -96,10 +100,17 @@ self.onmessage = async ({ data: { file, clean, removeCredential } }) => {
 								? b
 								: withoutStore(b, mime);
 						const confirmed = clean && removeCredential === true;
-						const result = await handle(candidate, confirmed, pdf);
+						const result = await handle(
+							candidate,
+							confirmed,
+							pdf,
+							removeMarks,
+							patterns,
+						);
 						if (!confirmed) {
 							self.postMessage({
 								status: "Unchanged",
+								supportsPatterns,
 								removable: result.status === "Ready",
 								notes: [...notes, ...result.notes],
 							});
@@ -178,5 +189,8 @@ self.onmessage = async ({ data: { file, clean, removeCredential } }) => {
 		});
 		return;
 	}
-	self.postMessage(await handle(b, clean));
+	self.postMessage({
+		...(await handle(b, clean, false, removeMarks, patterns)),
+		supportsPatterns,
+	});
 };

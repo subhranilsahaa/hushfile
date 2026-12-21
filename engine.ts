@@ -1,3 +1,4 @@
+import { normalizePatterns } from "./patterns";
 import { zipSync, unzipSync, strFromU8, strToU8 } from "fflate";
 import { DOMParser, XMLSerializer } from "@xmldom/xmldom";
 import { image, svg } from "./images";
@@ -54,7 +55,7 @@ export function unpack(b: Uint8Array) {
 	});
 	return files;
 }
-function archive(b: Uint8Array, log: Report) {
+function archive(b: Uint8Array, log: Report, removeMarks: boolean) {
 	const files = unpack(b);
 	const keys = Object.keys(files);
 	const mime = raw(files.mimetype ?? new Uint8Array());
@@ -172,11 +173,17 @@ function archive(b: Uint8Array, log: Report) {
 			const e = el as import("@xmldom/xmldom").Element;
 			const v = e.textContent ?? "",
 				name = e.getAttribute("name") || e.nodeName;
+			const marked = /watermark|stegan/i.test(name + v);
+			const hidden =
+				marked &&
+				!!files["word/document.xml"] &&
+				!fields &&
+				!/TitlesOfParts|HeadingPairs/i.test(name);
 			const keep =
 				fields ||
-				/watermark|stegan/i.test(name + v) ||
+				(marked && !(hidden && removeMarks)) ||
 				/TitlesOfParts|HeadingPairs/i.test(name);
-			log(k + " / " + name, v, keep);
+			log((hidden ? "Hidden watermark · " : "") + k + " / " + name, v, keep);
 			if (!keep) e.parentNode?.removeChild(e);
 		}
 		files[k] = strToU8(new XMLSerializer().serializeToString(d));
@@ -190,15 +197,21 @@ function archive(b: Uint8Array, log: Report) {
 		{ mtime: new Date(1980, 0, 1), level: 4 },
 	);
 }
-async function processBytes(b: Uint8Array, log: Report, removePdf = false) {
-	if (removePdf && raw(b).startsWith("%PDF-")) return pdf(b, log, true);
+async function processBytes(
+	b: Uint8Array,
+	log: Report,
+	removePdf = false,
+	removeMarks = true,
+) {
+	if (removePdf && raw(b).startsWith("%PDF-"))
+		return pdf(b, log, true, removeMarks);
 	const s = raw(b);
 	guard(s);
 	const img = image(b, log);
 	if (img) return img;
 	if (s.trimStart().startsWith("<") || b[0] === 239) return svg(b, log);
-	if (s.startsWith("%PDF-")) return pdf(b, log);
-	if (s.startsWith("PK")) return archive(b, log);
+	if (s.startsWith("%PDF-")) return pdf(b, log, false, removeMarks);
+	if (s.startsWith("PK")) return archive(b, log, removeMarks);
 	if (b[0] === 208 && b[1] === 207) {
 		const c = CFB.read(b, { type: "array" }),
 			w = CFB.find(c, "WordDocument")?.content;
@@ -212,10 +225,16 @@ async function processBytes(b: Uint8Array, log: Report, removePdf = false) {
 	}
 	stop("Unsupported or corrupt file. Audio and video are excluded.");
 }
-export async function handle(b: Uint8Array, clean: boolean, removePdf = false) {
+export async function handle(
+	b: Uint8Array,
+	clean: boolean,
+	removePdf = false,
+	removeMarks = true,
+	patterns = false,
+) {
 	const notes: string[][] = [];
 	try {
-		const out = await processBytes(
+		let out = await processBytes(
 			b,
 			(k, v, keep) =>
 				notes.push([
@@ -230,11 +249,18 @@ export async function handle(b: Uint8Array, clean: boolean, removePdf = false) {
 							: "Found",
 				]),
 			removePdf,
+			removeMarks,
 		);
 		if (!clean) return { status: "Ready", notes };
-		await processBytes(out, (k, _v, keep) => {
-			if (!keep && !k.startsWith("ZIP dates")) stop("Verification failed");
-		});
+		if (patterns) out = await normalizePatterns(out, notes);
+		await processBytes(
+			out,
+			(k, _v, keep) => {
+				if (!keep && !k.startsWith("ZIP dates")) stop("Verification failed");
+			},
+			false,
+			removeMarks,
+		);
 		notes.push([
 			"Coverage",
 			"Content, nested objects, watermarks and external records may reveal origin.",
@@ -242,7 +268,8 @@ export async function handle(b: Uint8Array, clean: boolean, removePdf = false) {
 		]);
 		return { status: "Partial", notes, out };
 	} catch (e) {
-		for (const n of notes) if (n[2] === "Removed") n[2] = "Failed";
+		for (const n of notes)
+			if (n[2] === "Removed" || n[2] === "Normalized") n[2] = "Failed";
 		return {
 			status: "Unchanged",
 			notes: [

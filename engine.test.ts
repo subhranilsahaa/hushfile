@@ -12,7 +12,9 @@ test("Word properties only", async () => {
 				"</creator><watermark>stay</watermark></properties>",
 		),
 	});
-	const out = unzipSync((await handle(file, true)).out ?? new Uint8Array());
+	const out = unzipSync(
+		(await handle(file, true, false, false)).out ?? new Uint8Array(),
+	);
 	expect(s(out["docProps/core.xml"])).toBe(
 		"<properties><watermark>stay</watermark></properties>",
 	);

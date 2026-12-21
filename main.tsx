@@ -21,6 +21,9 @@ type Row = {
 	file: File;
 	status: string;
 	removable?: boolean;
+	removeMarks?: boolean;
+	patterns?: boolean;
+	supportsPatterns?: boolean;
 	removeCredential?: boolean;
 	notes?: string[][];
 	out?: Uint8Array;
@@ -41,6 +44,43 @@ const pages = {
 	Privacy:
 		"Files stay in browser memory. No uploads, accounts or analytics. Close this tab to clear the queue. Only your filename suggestion preference is saved.",
 };
+function PatternOption({
+	row,
+	busy,
+	update,
+}: {
+	row: Row;
+	busy: boolean;
+	update: () => void;
+}) {
+	if (
+		!row.supportsPatterns ||
+		row.out ||
+		!(row.status === "Ready" || row.removable)
+	)
+		return null;
+	return (
+		<div className="pattern-option">
+			<label>
+				<input
+					type="checkbox"
+					disabled={busy}
+					checked={!!row.patterns}
+					onChange={(e) => {
+						row.patterns = e.target.checked;
+						update();
+					}}
+				/>{" "}
+				Reduce hidden patterns in content
+			</label>
+			<p>
+				Changes low color bits in supported images and normalizes small type and
+				spacing differences in PDF or DOCX. Colors, line breaks and text may
+				change. Review the copy. Some signals can remain.
+			</p>
+		</div>
+	);
+}
 function App() {
 	const [rows, set] = useState<Row[]>([]),
 		[idx, pick] = useState(0),
@@ -128,6 +168,8 @@ function App() {
 					file: x.file,
 					clean,
 					removeCredential: x.removeCredential,
+					removeMarks: x.removeMarks !== false,
+					patterns: x.patterns === true,
 				});
 			});
 		}
@@ -367,6 +409,29 @@ function App() {
 								<p>{r.status}</p>
 								{r.notes?.[0]?.[0] === "Skipped" && <p>{r.notes[0][1]}</p>}
 								{r.status === "Ready" && <p>Clean document metadata</p>}
+								{!r.out &&
+									(r.status === "Ready" || r.removable) &&
+									r.notes?.some((n) =>
+										n[0].startsWith("Hidden watermark · "),
+									) && (
+										<label>
+											<input
+												type="checkbox"
+												disabled={busy}
+												checked={r.removeMarks !== false}
+												onChange={(e) => {
+													r.removeMarks = e.target.checked;
+													set([...rows]);
+												}}
+											/>{" "}
+											Remove detected hidden watermarks
+										</label>
+									)}
+								<PatternOption
+									row={r}
+									busy={busy}
+									update={() => set([...rows])}
+								/>
 								<p>{outputs[idx]}</p>
 								{r.notes?.map(([label, value, state], i) => (
 									<details key={label + i}>
@@ -473,7 +538,8 @@ function App() {
 				<strong>
 					<ShieldCheck /> Processed on this device
 				</strong>
-				Removes known metadata. Watermarks stay. The document itself may still
+				Removes known metadata and supported hidden watermark fields. Visible
+				marks and undetected signals may remain. The document itself may still
 				reveal where it came from.
 			</footer>
 		</>

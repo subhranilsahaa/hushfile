@@ -38,3 +38,17 @@ The bundled Content Authenticity SDK reads PDF, DOCX and standalone images with 
 
 
 
+
+## Hidden watermarks
+
+For DOCX and PDF, cleaning defaults to removing labeled watermark properties and PDF XMP metadata, plus PDF Watermark annotations explicitly flagged Hidden. Clear **Remove detected hidden watermarks** in file details to retain recognized marks. Word properties with possible field dependencies are retained. Visible and print-only annotations stay. This does not detect invisible encodings in images, typography, text or page content. Legacy DOC remains inspection only. Content Credentials require separate consent.
+
+## Optional content cleanup
+
+Select a PDF, DOCX or PNG in the queue and enable **Reduce hidden patterns in content** in its details before cleaning. This setting starts off for each file. It changes the exported copy and can affect colors, text selection, line wrapping and pagination. Review it alongside the original.
+
+- PNG cleanup clears the least significant bit of 8-bit color samples in supported non-interlaced grayscale, RGB and alpha variants, preserving alpha. The same operation applies to supported PNGs in Word media. Animated, indexed and color-key transparency PNGs are skipped.
+- DOCX cleanup targets small direct run adjustments in the body, headers, footers and notes. It resets tracking up to two twentieths of a point, baseline shifts up to half a point and width changes within one percentage point of 100%. It removes zero-width spaces and embedded BOM characters between ASCII letters or digits and replaces certain typographic spaces there with ordinary spaces.
+- PDF cleanup covers simple page streams with small character spacing, word spacing, baseline, scale and kerning adjustments. It also clears the lowest color bit of supported 8-bit DeviceRGB image streams. Compressed JPEG data, masks, nested forms and complex or unsupported content streams may remain unchanged.
+
+The cleaner applies fixed transformations, then repeats the checks on exported bytes. A change count does not prove a watermark was present. Font outlines, more significant bits, lossy image encodings, other languages and arbitrary watermark schemes are outside this coverage. This option does not promise anonymity or complete removal.
