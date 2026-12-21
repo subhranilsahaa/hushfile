@@ -1,0 +1,50 @@
+{
+  "name": "hushfile",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "vite",
+    "build": "vite build",
+    "check": "biome lint . --only=correctness --skip=correctness/noReactNativeRawText --skip=correctness/noUnresolvedImports --skip=correctness/useImportExtensions --skip=correctness/useQwikValidLexicalScope --skip=correctness/noSolidDestructuredProps --skip=correctness/noNodejsModules && tsc && vitest run && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4197"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@contentauth/c2pa-web": "^0.17.5",
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/bricolage-grotesque": "^5.3.2",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@xmldom/xmldom": "^0.9.12",
+    "cfb": "^1.2.2",
+    "fflate": "^0.8.4",
+    "lucide-react": "^1.94.0",
+    "pdf-lib": "^1.17.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "devDependencies": {
+    "@contentauth/c2pa-node": "^0.12.5",
+    "@napi-rs/canvas": "^1.2.1",
+    "@trustnxt/c2pa-ts": "^0.14.1",
+    "docx": "^9.18.0",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^6.5.438",
+    "pptxgenjs": "^4.0.1",
+    "sharp": "^0.35.6",
+    "xlsx": "^0.18.5"
+  }
+}

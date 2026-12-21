@@ -1,0 +1,50 @@
+import { readFileSync } from "node:fs";
+import { unzipSync } from "fflate";
+import { test, expect } from "@playwright/test";
+for (const width of [360, 1280])
+	test("local " + width, async ({ page }) => {
+		await page.setViewportSize({ width, height: 810 });
+		const bad: string[] = [];
+		page.on("request", (r) => {
+			if (
+				r.method() !== "GET" ||
+				(!r.url().startsWith("http://127.0.0.1:4197") &&
+					!r.url().startsWith("blob:"))
+			)
+				bad.push(r.url());
+		});
+		page.on("pageerror", (e) => console.log(e.message));
+		await page.goto("/");
+		await page.locator("input[type=file]").setInputFiles({
+			name: "My__File.SVG",
+			mimeType: "image/svg+xml",
+			buffer: Buffer.from(
+				'<svg xmlns="http://www.w3.org/2000/svg"><metadata>hidden</metadata><text>visible</text></svg>',
+			),
+		});
+		await expect(page.locator(".row")).toContainText("Ready", {
+			timeout: 10000,
+		});
+		await expect(page.locator(".recs")).toContainText(
+			"My__File-clean.SVG → My File-clean.SVG",
+		);
+		await page.getByText("Apply rename").click();
+		await page.getByText("Clean files", { exact: true }).click();
+		await expect(page.locator(".row")).toContainText("Partial");
+		const pending = page.waitForEvent("download");
+		await page.getByText("Download ZIP").click();
+		const zip = await pending;
+		expect(Object.keys(unzipSync(readFileSync(await zip.path())))).toEqual([
+			"My File-clean.SVG",
+		]);
+		expect(
+			await page.evaluate(() => document.body.scrollWidth),
+		).toBeLessThanOrEqual(width);
+		await page
+			.locator("input[type=file]")
+			.setInputFiles("public/hushfile-logo.svg");
+		await expect(page.locator("aside")).toContainText("Signer trust", {
+			timeout: 10000,
+		});
+		expect(bad).toEqual([]);
+	});
