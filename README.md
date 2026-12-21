@@ -7,7 +7,7 @@ Open **Start Hushfile.cmd** on Windows and keep its window open. Stop with Ctrl+
 
 On another machine use Node 24, npm ci, npm run check, then npm run preview. Visit http://127.0.0.1:4197/. Workers and WASM require HTTP. For static hosting serve dist/ on its own origin with application/wasm, no analytics or injected scripts. No deployment performed.
 
-Choose up to 20 files, 50 MB each. A opens the picker, Delete removes the selection and Escape closes details. Review each row, select Show values, then clean. Individual downloads appear in details. ZIP includes only exported copies. Rename suggestions are optional. Appearance and the suggestion dismissal flag are the only preferences stored locally. Reload to discard the queue.
+Choose up to 20 files, 50 MB each. A opens the picker, Delete removes the selection and Escape closes details. Review each row, select Show values, then clean. Download saves a single exported copy directly. With multiple copies, Download all creates a ZIP. Select a file to download it individually. Rename suggestions are optional. Appearance and the suggestion dismissal flag are the only preferences stored locally. Reload to discard the queue.
 
 ## Format matrix
 

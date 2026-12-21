@@ -210,7 +210,10 @@ function App() {
 		};
 	});
 	const ready = rows.filter((x) => x.status === "Ready").length;
-	const done = rows.filter((x) => x.out).length;
+	const copies = rows.flatMap((row, i) =>
+		row.out ? [[outputs[i], row.out] as const] : [],
+	);
+	const done = copies.length;
 	const review =
 		r?.removable && !r.removeCredential
 			? idx
@@ -245,15 +248,14 @@ function App() {
 					? "1 copy available"
 					: done + " copies available"
 				: "Review your files";
-	const download = () =>
-		save(
-			zipSync(
-				Object.fromEntries(
-					rows.flatMap((x, i) => (x.out ? [[outputs[i], x.out]] : [])),
-				),
-			),
-			"hushfile.zip",
-		);
+	function download() {
+		if (copies.length === 1) {
+			const [name, bytes] = copies[0];
+			save(bytes, name);
+		} else if (copies.length > 1) {
+			save(zipSync(Object.fromEntries(copies)), "hushfile.zip");
+		}
+	}
 	return (
 		<>
 			<Header open={open} dark={dark} />
@@ -370,7 +372,7 @@ function App() {
 							) : done ? (
 								<Button variant="primary" disabled={!valid} onClick={download}>
 									<Download size={20} />
-									{done > 1 ? "Download all (ZIP)" : "Download ZIP"}
+									{done > 1 ? "Download all (ZIP)" : "Download"}
 								</Button>
 							) : review >= 0 ? (
 								<Button variant="primary" onClick={() => inspect(review)}>

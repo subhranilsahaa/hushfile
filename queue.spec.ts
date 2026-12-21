@@ -67,7 +67,9 @@ for (const width of [360, 1280]) {
 			).toBeNull();
 			if (mobile)
 				await page.getByRole("button", { name: "Close", exact: true }).tap();
-			await expect(page.getByText("Download ZIP")).toBeEnabled();
+			await expect(
+				page.getByRole("button", { name: "Download", exact: true }),
+			).toBeEnabled();
 		});
 		test("twenty rows, cancellation, selection and clearing", async ({
 			page,

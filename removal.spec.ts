@@ -42,12 +42,12 @@ for (const ext of ["docx", "pdf", "svg", "png", "jpeg", "webp"])
 			timeout: 10000,
 		});
 		const pending = page.waitForEvent("download");
-		await page.getByText("Download ZIP").click();
-		const files = Object.values(
-			unzipSync(readFileSync(await (await pending).path())),
+		await page.getByRole("button", { name: "Download", exact: true }).click();
+		const copy = await pending;
+		expect(copy.suggestedFilename()).toBe(
+			ext === "svg" ? "hushfile-logo-clean.svg" : "signed-clean." + ext,
 		);
-		expect(files).toHaveLength(1);
-		const buffer = Buffer.from(files[0]);
+		const buffer = readFileSync(await copy.path());
 		const context = new Context({
 			verify: {
 				remoteManifestFetch: false,

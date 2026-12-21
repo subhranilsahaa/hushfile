@@ -14,7 +14,7 @@ const topics = {
 		],
 		[
 			"Save the copies",
-			"Clean the ready files, then download the ZIP or open a file to download its copy. Partial means some areas remain unverified. Delete removes the selected row.",
+			"Download saves a single copy in its original format. For multiple copies, download all as a ZIP or select a file to save it individually. Partial means some areas remain unverified. Delete removes the selected row.",
 		],
 	],
 	Formats: [

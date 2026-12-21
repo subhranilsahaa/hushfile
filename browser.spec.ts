@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import { unzipSync } from "fflate";
 import { test, expect } from "@playwright/test";
 for (const width of [360, 1280])
 	test("local " + width, async ({ page }) => {
@@ -32,11 +31,10 @@ for (const width of [360, 1280])
 		await page.getByText("Clean file", { exact: true }).click();
 		await expect(page.locator(".row")).toContainText("Partial");
 		const pending = page.waitForEvent("download");
-		await page.getByText("Download ZIP").click();
-		const zip = await pending;
-		expect(Object.keys(unzipSync(readFileSync(await zip.path())))).toEqual([
-			"My File-clean.SVG",
-		]);
+		await page.getByRole("button", { name: "Download", exact: true }).click();
+		const copy = await pending;
+		expect(copy.suggestedFilename()).toBe("My File-clean.SVG");
+		expect(readFileSync(await copy.path(), "utf8")).toContain("<svg");
 		expect(
 			await page.evaluate(() => document.body.scrollWidth),
 		).toBeLessThanOrEqual(width);
