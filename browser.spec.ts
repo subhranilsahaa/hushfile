@@ -29,7 +29,7 @@ for (const width of [360, 1280])
 			"My__File-clean.SVG → My File-clean.SVG",
 		);
 		await page.getByText("Apply rename").click();
-		await page.getByText("Clean files", { exact: true }).click();
+		await page.getByText("Clean file", { exact: true }).click();
 		await expect(page.locator(".row")).toContainText("Partial");
 		const pending = page.waitForEvent("download");
 		await page.getByText("Download ZIP").click();
@@ -43,6 +43,8 @@ for (const width of [360, 1280])
 		await page
 			.locator("input[type=file]")
 			.setInputFiles("public/hushfile-logo.svg");
+		if (width < 768)
+			await page.locator(".row").last().locator(".select-file").click();
 		await expect(page.locator("aside")).toContainText("Signer trust", {
 			timeout: 10000,
 		});

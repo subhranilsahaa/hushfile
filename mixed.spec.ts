@@ -50,6 +50,11 @@ test("local mixed batch and unchanged names", async ({ page }) => {
 	await page.locator("input[type=file]").setInputFiles([
 		...files,
 		{
+			name: "unreadable".repeat(19) + ".pdf",
+			mimeType: "application/pdf",
+			buffer: Buffer.from("invalid"),
+		},
+		{
 			name: "signed.svg",
 			mimeType: "image/svg+xml",
 			buffer: readFileSync("public/hushfile-logo.svg"),
@@ -58,10 +63,12 @@ test("local mixed batch and unchanged names", async ({ page }) => {
 	await expect(page.locator(".row").last()).toContainText("Unchanged", {
 		timeout: 25000,
 	});
-	await page.getByText("Clean files", { exact: true }).click();
-	await expect(page.getByText("Download ZIP")).toBeEnabled({ timeout: 25000 });
+	await page.getByText("Clean 5 files", { exact: true }).click();
+	await expect(page.getByText("Download all (ZIP)")).toBeEnabled({
+		timeout: 25000,
+	});
 	const download = page.waitForEvent("download");
-	await page.getByText("Download ZIP").click();
+	await page.getByText("Download all (ZIP)").click();
 	const out = unzipSync(readFileSync(await (await download).path()));
 	expect(Object.keys(out)).toEqual([
 		"Keep_Me-clean.docx",

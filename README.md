@@ -7,7 +7,7 @@ Open **Start Hushfile.cmd** on Windows and keep its window open. Stop with Ctrl+
 
 On another machine use Node 24, npm ci, npm run check, then npm run preview. Visit http://127.0.0.1:4197/. Workers and WASM require HTTP. For static hosting serve dist/ on its own origin with application/wasm, no analytics or injected scripts. No deployment performed.
 
-Choose up to 20 files, 50 MB each. A opens the picker, Delete removes the selection and Escape closes details. Review each row, expand masked values, then clean. Individual downloads appear in details. ZIP includes only exported copies. Rename suggestions are optional. Only the dismissal flag uses local storage. Reload to discard the queue.
+Choose up to 20 files, 50 MB each. A opens the picker, Delete removes the selection and Escape closes details. Review each row, select Show values, then clean. Individual downloads appear in details. ZIP includes only exported copies. Rename suggestions are optional. Appearance and the suggestion dismissal flag are the only preferences stored locally. Reload to discard the queue.
 
 ## Format matrix
 
@@ -29,11 +29,11 @@ Vite, React, TypeScript and Tailwind. Serial workers inspect bytes, build a cand
 
 PDF choice was a design comparison. A qpdf WASM rewrite could compact documents but would still need metadata policy. pdf-lib gives direct dictionary access and writer metadata controls. A normal save can retain orphan objects, so the code follows catalog references and prunes before saving. No qpdf benchmark was run.
 
-The bundled Content Authenticity SDK reads PDF, DOCX and standalone images with remote manifest and OCSP fetching disabled. Credentialed images are unchanged by default. In file details, choose Remove embedded C2PA manifest, confirm for that file, then select Clean files. A copy loses its embedded provenance. External records and watermarks may remain. Eligible layouts include a single PDF catalog C2PA_Manifest associated file with a matching flat attachment name tree, a DOCX META-INF/content_credential.c2pa part with its content type override, and standalone PNG caBX, WebP C2PA, single-segment JPEG APP11 and simple SVG c2pa:manifest stores are eligible. A separate SDK read must confirm absence after cleaning. Malformed, ambiguous, fragmented or unsupported stores are skipped. Trust is unknown. Document, nested and other signature checks use markers which can miss signatures or reject innocent files. Legacy DOC, nested credential removal, replacement and signing are unsupported. Save a separate DOCX copy in Word for inspection. Conversion can change layout or provenance. The JSON draft is unsigned. Keep signed originals. Audio, video, encryption and active objects cause skips where detected.
+The bundled Content Authenticity SDK reads PDF, DOCX and standalone images with remote manifest and OCSP fetching disabled. Credentialed images are unchanged by default. Choose Review credentials or select a queue row. In file details, choose Remove embedded C2PA manifest, confirm for that file, then select Clean files. A copy loses its embedded provenance. External records and watermarks may remain. Eligible layouts include a single PDF catalog C2PA_Manifest associated file with a matching flat attachment name tree, a DOCX META-INF/content_credential.c2pa part with its content type override, and standalone PNG caBX, WebP C2PA, single-segment JPEG APP11 and simple SVG c2pa:manifest stores are eligible. A separate SDK read must confirm absence after cleaning. Malformed, ambiguous, fragmented or unsupported stores are skipped. Trust is unknown. Document, nested and other signature checks use markers which can miss signatures or reject innocent files. Legacy DOC, nested credential removal, replacement and signing are unsupported. Save a separate DOCX copy in Word for inspection. Conversion can change layout or provenance. The JSON draft is unsigned. Keep signed originals. Audio, video, encryption and active objects cause skips where detected.
 
 ## Checks
 - npm run check runs Biome correctness checks, TypeScript, Vitest and Vite.
-- npx playwright test uses installed Microsoft Edge. Stop the preview first. Covers desktop and 360px, local requests, signed PDF, DOCX and image copies, mixed queue, rename controls and ZIP output.
+- npx playwright test uses installed Microsoft Edge. Stop the preview first. Covers desktop and 360px mobile, local requests, signed PDF, DOCX and image copies, mixed queue, rename controls and ZIP output.
 - Full WCAG, Lighthouse, comprehensive credential validation and production signing remain outstanding. This is a local prototype.
 
 
@@ -52,3 +52,10 @@ Select a PDF, DOCX or PNG in the queue and enable **Reduce hidden patterns in co
 - PDF cleanup covers simple page streams with small character spacing, word spacing, baseline, scale and kerning adjustments. It also clears the lowest color bit of supported 8-bit DeviceRGB image streams. Compressed JPEG data, masks, nested forms and complex or unsupported content streams may remain unchanged.
 
 The cleaner applies fixed transformations, then repeats the checks on exported bytes. A change count does not prove a watermark was present. Font outlines, more significant bits, lossy image encodings, other languages and arbitrary watermark schemes are outside this coverage. This option does not promise anonymity or complete removal.
+
+
+## Interface checks
+
+Choose System, Light or Dark in Settings. On screens narrower than 768px, selecting a row opens a bottom sheet. The queue accepts additional files while scanning and removing a pending file cancels its work. Files that cannot be exported stay out of the ZIP.
+
+The browser suite includes keyboard checks, targeted axe checks and synthetic credential fixtures. To capture the seven interface states in both themes at 375, 768 and 1440 pixels, set the environment variable CAPTURE_UI to 1 and run npx playwright test visual.spec.ts. Images are saved locally under qa-captures/.

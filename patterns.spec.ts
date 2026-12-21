@@ -9,24 +9,22 @@ test("content changes are per-file and off by default", async ({ page }) => {
 		.png()
 		.toBuffer();
 	await page.goto("/");
-	await page
-		.locator("input[type=file]")
-		.setInputFiles(
-			["first.png", "second.png"].map((name) => ({
-				name,
-				mimeType: "image/png",
-				buffer,
-			})),
-		);
+	await page.locator("input[type=file]").setInputFiles(
+		["first.png", "second.png"].map((name) => ({
+			name,
+			mimeType: "image/png",
+			buffer,
+		})),
+	);
 	const box = page.getByLabel("Reduce hidden patterns in content");
 	await expect(box).toBeEnabled({ timeout: 15000 });
 	await expect(box).not.toBeChecked();
 	await box.check();
-	await page.getByRole("button", { name: "second.png", exact: true }).click();
+	await page.getByRole("button", { name: /^second\.png/ }).click();
 	await expect(box).not.toBeChecked();
-	await page.getByText("Clean files", { exact: true }).click();
+	await page.getByText("Clean 2 files", { exact: true }).click();
 	const pending = page.waitForEvent("download");
-	await page.getByText("Download ZIP").click();
+	await page.getByText("Download all (ZIP)").click();
 	const files = unzipSync(readFileSync(await (await pending).path()));
 	for (const [name, expected] of [
 		["first", [6, 18, 34]],

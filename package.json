@@ -17,6 +17,8 @@
   "dependencies": {
     "@biomejs/biome": "^2.6.11",
     "@contentauth/c2pa-web": "^0.17.5",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
     "@fontsource/bricolage-grotesque": "^5.3.2",
     "@playwright/test": "^1.66.1",
@@ -37,6 +39,7 @@
     "vitest": "^5.1.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@contentauth/c2pa-node": "^0.12.5",
     "@napi-rs/canvas": "^1.2.1",
     "@trustnxt/c2pa-ts": "^0.14.1",

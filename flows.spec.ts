@@ -10,7 +10,7 @@ test("recommendations and local settings", async ({ page }) => {
 				buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'),
 			})),
 		);
-		await expect(page.getByText("Clean files", { exact: true })).toBeEnabled({
+		await expect(page.getByText("Clean 3 files", { exact: true })).toBeEnabled({
 			timeout: 15000,
 		});
 		await expect(page.locator(".row").last()).toContainText("Ready", {

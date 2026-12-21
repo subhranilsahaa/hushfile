@@ -1,0 +1,41 @@
+.wrap{width:min(1120px,calc(100% - 64px));margin-inline:auto}
+header{border-bottom:1px solid var(--border);background:var(--surface)}
+nav{height:64px}
+.brand{padding:0;margin-right:auto}.brand img{width:132px;height:auto}
+.links,.formats,.lead span,.limit-note,.steps li{display:flex;align-items:center;gap:8px}
+.menu{display:none}
+.intro{max-width:720px;width:calc(100% - 40px);margin:clamp(40px,7vh,88px) auto 40px;text-align:center}
+.lead{color:var(--muted);margin:12px 0 32px}
+.lead span{display:inline-flex;vertical-align:middle;gap:4px}
+.drop{width:100%;min-height:320px;flex-direction:column;border:2px dashed color-mix(in srgb,var(--muted) 48%,var(--border));border-radius:20px;background:var(--surface);gap:16px}
+.drop:hover,.drop.drag{border-color:var(--primary);background:var(--raised)}
+.drop-title{font-size:20px;font-weight:800;letter-spacing:-.025em}
+.drop .primary{pointer-events:none;min-width:184px}
+.paper-stack{position:relative;display:grid;place-items:center;isolation:isolate;width:116px;height:88px}
+.paper-stack:before,.paper-stack:after{content:"";position:absolute;width:54px;height:66px;border:1.5px solid var(--muted);border-radius:8px;transform:rotate(-16deg) translate(-14px,1px);background:var(--raised);z-index:-1}
+.paper-stack:after{transform:rotate(16deg) translate(14px,1px)}
+.paper-stack svg{fill:var(--surface);stroke-width:1.2}
+.paper-stack svg rect{fill:var(--raised)}
+.limits,.formats,.steps p,.limit-note{font-size:14px;color:var(--muted);font-weight:400}
+.formats{justify-content:center;margin:12px auto 28px;flex-wrap:wrap;gap:8px}
+.formats .badge{background:var(--surface);border:1px solid var(--border);padding:4px 8px}
+.formats button{text-decoration:underline;text-underline-offset:4px;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);text-align:left;gap:16px;margin:0 0 28px}
+.steps li{gap:12px;justify-content:center}
+.steps p{margin-top:4px}
+.limit-note{text-align:left;border-top:1px solid var(--border);padding-top:20px;align-items:flex-start;gap:12px}
+.limit-note svg{margin-top:2px}
+@media(max-width:767px){
+.wrap{width:calc(100% - 32px)}
+.links,.desktop{display:none}
+.menu{display:flex}
+.intro{margin-top:32px;width:calc(100% - 32px)}
+h1{font-size:28px;text-wrap:balance}
+.lead{margin:12px 0 24px}
+.formats{gap:4px;margin-bottom:20px}
+.formats .badge:nth-child(n+5){display:none}
+.formats button{padding-inline:4px}
+.steps{gap:8px}
+.steps li{flex-direction:column;text-align:center;justify-content:flex-start;gap:8px}
+.steps p{font-size:14px}
+}

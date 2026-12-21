@@ -8,18 +8,16 @@ test("hidden watermark removal defaults on and is selectable per PDF", async ({
 	d.addPage();
 	d.setSubject("Hidden watermark tag");
 	await page.goto("/");
-	await page
-		.locator("input[type=file]")
-		.setInputFiles({
-			name: "sample.pdf",
-			mimeType: "application/pdf",
-			buffer: Buffer.from(await d.save()),
-		});
+	await page.locator("input[type=file]").setInputFiles({
+		name: "sample.pdf",
+		mimeType: "application/pdf",
+		buffer: Buffer.from(await d.save()),
+	});
 	const box = page.getByLabel("Remove detected hidden watermarks");
 	await expect(box).toBeChecked({ timeout: 10000 });
 	await box.uncheck();
 	await box.check();
-	await page.getByText("Clean files", { exact: true }).click();
+	await page.getByText("Clean file", { exact: true }).click();
 	const pending = page.waitForEvent("download");
 	await page.getByText("Download sample-clean.pdf").click();
 	const output = await PDFDocument.load(

@@ -37,7 +37,7 @@ for (const ext of ["docx", "pdf", "svg", "png", "jpeg", "webp"])
 		page.once("dialog", (d) => d.accept());
 		await remove.check();
 		await expect(page.locator(".row").last()).toContainText("Unchanged");
-		await page.getByText("Clean files", { exact: true }).click();
+		await page.getByText("Clean file", { exact: true }).click();
 		await expect(page.locator("aside")).toContainText("Export verification", {
 			timeout: 10000,
 		});
@@ -103,12 +103,12 @@ test("other signatures and changed asset remain unchanged", async ({
 			mimeType: "image/svg+xml",
 			buffer: Buffer.from(value),
 		});
-		await expect(page.locator(".row").last()).toContainText("Unchanged", {
+		await expect(page.locator(".row").last()).toContainText("Failed", {
 			timeout: 10000,
 		});
 		await expect(page.getByLabel("Remove embedded C2PA manifest")).toHaveCount(
 			0,
 		);
-		await expect(page.getByText("Clean files", { exact: true })).toBeDisabled();
+		await expect(page.getByText("Clean file", { exact: true })).toHaveCount(0);
 	}
 });

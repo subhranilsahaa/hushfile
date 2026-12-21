@@ -79,14 +79,43 @@ self.onmessage = async ({
 						(item: { code: string }) =>
 							item.code !== "signingCredential.untrusted",
 					);
+					const record = manifest as unknown as {
+						claim_generator_info?: { name?: string }[];
+						signature_info?: { common_name?: string; issuer?: string };
+						assertions?: { data?: { actions?: { action?: string }[] } }[];
+						title?: string;
+					};
+					const actions =
+						record.assertions?.flatMap(
+							(a) =>
+								a.data?.actions?.map((item) =>
+									item.action?.replace(/^c2pa\./, ""),
+								) ?? [],
+						) ?? [];
+					const summary = [
+						record.title && "Title · " + record.title,
+						record.claim_generator_info?.[0]?.name &&
+							"Tool · " + record.claim_generator_info[0].name,
+						record.signature_info?.common_name &&
+							"Signer · " + record.signature_info.common_name,
+						record.signature_info?.issuer &&
+							"Issuer · " + record.signature_info.issuer,
+						actions.length && "Actions · " + actions.join(", "),
+					]
+						.filter(Boolean)
+						.join("\n");
 					const notes = [
-						["Content Credentials", JSON.stringify(manifest), "Retained"],
+						[
+							"Content Credentials",
+							summary || "An embedded manifest was found.",
+							"Retained",
+						],
 						[
 							"Integrity results",
-							JSON.stringify(
-								data.validation_results ?? data.validation_status ?? data,
-							),
-							invalid ? "Invalid or inconclusive" : "Review",
+							invalid
+								? errors.map((e: { code: string }) => e.code).join(", ")
+								: "The local reader reported no signature or content mismatch.",
+							invalid ? "Invalid or inconclusive" : "Checked",
 						],
 						["Signer trust", "Trust not established offline.", "Unverified"],
 					];

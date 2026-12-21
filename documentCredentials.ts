@@ -1,5 +1,7 @@
 import {
 	PDFName,
+	PDFString,
+	PDFHexString,
 	PDFArray,
 	PDFDict,
 	PDFRawStream,
@@ -54,10 +56,16 @@ export function detachPdfStore(d: PDFDocument) {
 	if (!(af instanceof PDFArray) || af.size() !== 1)
 		stop("Expected one associated credential file.");
 	const spec = af.lookup(0);
+	const subtype =
+		spec instanceof PDFDict ? spec.lookup(n("Subtype")) : undefined;
+	const isManifest =
+		subtype === n("application/c2pa") ||
+		((subtype instanceof PDFString || subtype instanceof PDFHexString) &&
+			subtype.decodeText() === "application/c2pa");
 	if (
 		!(spec instanceof PDFDict) ||
 		spec.lookup(n("AFRelationship")) !== n("C2PA_Manifest") ||
-		spec.lookup(n("Subtype")) !== n("application/c2pa")
+		!isManifest
 	)
 		stop("Unknown associated file. Cannot safely remove.");
 	const ef = spec.lookup(n("EF"));
